@@ -1,0 +1,16 @@
+{
+  "name": "veltra-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Veltra: markets, backtests and paper trading agents from Claude, Cursor or any MCP client.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://veltrahq.xyz",
+  "repository": { "type": "git", "url": "git+https://github.com/veltrahq/veltra.git" },
+  "bugs": { "url": "https://github.com/veltrahq/veltra/issues" },
+  "keywords": ["mcp", "mcp-server", "model-context-protocol", "claude", "trading", "backtesting", "paper-trading"],
+  "bin": { "veltra-mcp": "mcp/veltra-mcp.mjs" },
+  "files": ["mcp/veltra-mcp.mjs", "THIRD_PARTY_NOTICES.md"],
+  "scripts": { "test": "node --test mcp/veltra-mcp.test.mjs" },
+  "engines": { "node": ">=18" }
+}

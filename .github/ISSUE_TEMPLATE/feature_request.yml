@@ -1,0 +1,16 @@
+name: Idea
+description: Something the MCP server should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do
+      description: The task, and where the current tools stop you.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: Optional. An example question to your client and the answer you would like.

@@ -1,0 +1,33 @@
+name: Bug report
+description: A tool gives a wrong answer, an error, or does not start
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste an API key, a private key or a seed phrase. Report security problems privately on the Security tab.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked for, what you got, and what you expected. Include the error text if there is one.
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      placeholder: veltra_backtest
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and version
+      placeholder: Claude Code 2.x
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Node version
+      placeholder: macOS 15, Node 24
+    validations:
+      required: true

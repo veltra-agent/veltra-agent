@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/veltrahq/veltra/security/advisories/new
+    about: Report it privately, not as an issue.
+  - name: Documentation
+    url: https://veltrahq.xyz/docs
+    about: How Veltra works.
