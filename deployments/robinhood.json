@@ -1,0 +1,67 @@
+{
+  "_about": "The addresses Veltra's contracts use on Robinhood Chain. They belong to Uniswap, Chainlink, Relay and the token issuers, not to Veltra. contracts/test/ChainFacts.t.sol compares this file with contracts/src/RobinhoodChain.sol.",
+  "veltra": {
+    "status": "not deployed",
+    "contracts": {}
+  },
+  "id": 4663,
+  "name": "Robinhood Chain",
+  "native": {
+    "symbol": "ETH",
+    "decimals": 18
+  },
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "block_seconds": "0.105",
+  "tokens": {
+    "WETH": {
+      "address": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+      "decimals": 18
+    },
+    "USDG": {
+      "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "decimals": 6,
+      "permit_name": "Global Dollar",
+      "permit_version": "1"
+    }
+  },
+  "uniswap": {
+    "v3_factory": "0x1f7d7550b1b028f7571e69a784071f0205fd2efa",
+    "v3_swap_router_02": "0xcaf681a66d020601342297493863e78c959e5cb2",
+    "v3_position_manager": "0x73991a25c818bf1f1128deaab1492d45638de0d3",
+    "v4_pool_manager": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+    "v4_position_manager": "0x58daec3116aae6d93017baaea7749052e8a04fa7"
+  },
+  "main_pool": {
+    "address": "0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca",
+    "token0": "WETH",
+    "token1": "USDG",
+    "fee": 100,
+    "tick_spacing": 1
+  },
+  "chainlink": {
+    "ETH_USD": {
+      "address": "0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9",
+      "decimals": 8,
+      "max_age_seconds": 90000
+    },
+    "USDG_USD": {
+      "address": "0x61B7e5650328764B076A108EFF5fa7282a1B9aD2",
+      "decimals": 8,
+      "max_age_seconds": 90000
+    }
+  },
+  "relay": {
+    "depository": "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+    "solver": "0xf70da97812CB96acDF810712Aa562db8dfA3dbEF",
+    "solver_evidence": "Relay's solver for EVM orders, named in https://docs.relay.link/references/protocol/depository/contract-addresses"
+  },
+  "liquidity_lockers": [
+    {
+      "name": "Pons v3",
+      "pool": "univ4",
+      "locker": "0xa147624fd91da5586ed01506ddf598888e7a4631",
+      "hook": "0xB496109611aAFb4F4B3792fff19F7bc80e5D65Cc",
+      "evidence": "2026-12-15: a launch receipt minted the v4 position NFT to this locker, and the locker's code has no transfer, approve or modify-liquidity selector. https://docs.ponsfamily.com/v3/pool-and-liquidity.md"
+    }
+  ]
+}
