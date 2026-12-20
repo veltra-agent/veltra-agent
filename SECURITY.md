@@ -23,6 +23,6 @@ Test only with your own account. Please do not run load tests or try to reach an
 
 A way to break one of these is a vulnerability.
 
-## Not audited
+## What has been checked
 
-Nobody outside the project has audited Veltra, and that includes the contracts. They are not deployed. There is no bug bounty.
+The contracts have 454 automated tests, fork tests against Robinhood Chain's real pools and price feeds, and a [Slither review](contracts/README.md#static-analysis) by us. An outside audit of Veltra has not been done yet. The contracts are not deployed yet. There is no bug bounty.

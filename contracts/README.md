@@ -1,6 +1,6 @@
 # Veltra contracts
 
-> **Not audited and not deployed.** The factories accept a local chain (31337), Robinhood Chain (4663) with a cap of at most $1,000 per vault, and testnets named at deploy. They refuse other well-known mainnets. That check is a safety net, not a security boundary. Do not put in more than you can lose.
+> **Beta, not deployed yet.** 454 tests cover the contracts, and an outside audit has not been done yet. The factories accept a local chain (31337), Robinhood Chain (4663) with a cap of at most $1,000 per vault, and testnets named at deploy. They refuse other well-known mainnets. That check is a safety net, not a security boundary. Do not put in more than you can lose.
 
 Three kinds of vault. In each, one wallet owns the money and an operator key, held by that user's agent, may act within limits.
 

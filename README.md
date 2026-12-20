@@ -22,7 +22,7 @@ then let an agent run it with paper money.
 <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-16306b">
 <img alt="Solidity 0.8.24" src="https://img.shields.io/badge/solidity-0.8.24-16306b">
 <img alt="Robinhood Chain 4663" src="https://img.shields.io/badge/Robinhood_Chain-4663-16306b">
-<img alt="Contracts not audited" src="https://img.shields.io/badge/contracts-not_audited-b45309">
+<a href="#who-can-do-what"><img alt="Vault withdrawals: owner only" src="https://img.shields.io/badge/vault_withdrawals-owner_only-16306b"></a>
 </p>
 
 <p align="center">
@@ -35,7 +35,13 @@ then let an agent run it with paper money.
 <b>Where Veltra stands, 20 December 2026</b><br>
 Online: market data, backtests, paper trading, paper agents, MCP.<br>
 Switched off: live trading. No live order has been sent yet, and new accounts are closed for now.<br>
-<sub>The vault contracts below are not deployed and not audited. Veltra has no token.</sub>
+Next: the vault contracts below, which are not deployed yet.
+</p>
+
+<p align="center">
+Only your own wallet can withdraw from your vault. There is no upgrade path and no fee in the contracts.<br>
+454 contract tests run on every push, and you can <a href="#verify-it-yourself">run them yourself</a>.<br>
+<sub><a href="#security">What has been checked so far</a> · Veltra has no token.</sub>
 </p>
 
 <details>
@@ -326,7 +332,7 @@ For Claude Code, copy a folder to `~/.claude/skills/`.
 <details>
 <summary><b>Can Veltra take the money in a vault?</b></summary>
 
-The contract has no function for it. Only the owner can call `withdraw`. The agent's key can only swap between USDG and listed tokens, and the result stays in the vault. A stolen agent key could still lose money through bad trades, inside the limits above. The contracts are not audited, so a bug could break any of this.
+The contract has no function for it. Only the owner can call `withdraw`. The agent's key can only swap between USDG and listed tokens, and the result stays in the vault. A stolen agent key could still lose money through bad trades, inside the limits above. The tests cover these rules, but no test can rule out every bug. See [Security](#security).
 </details>
 
 <details>
@@ -344,7 +350,7 @@ No. Live trading is built and switched off, and the contracts are not deployed.
 <details>
 <summary><b>Why is there a cap on a vault?</b></summary>
 
-The contracts are not audited. On Robinhood Chain the factories refuse a cap above $1,000, to keep the vaults small. The trading vault does not stop you from depositing more. It stops the agent from buying while the vault is above the cap.
+The vaults start as a beta, so we keep them small. On Robinhood Chain the factories refuse a cap above $1,000. The trading vault does not stop you from depositing more. It stops the agent from buying while the vault is above the cap.
 </details>
 
 <details>
@@ -360,6 +366,15 @@ No.
 </details>
 
 ## Security
+
+What has been checked so far:
+
+- 454 unit, fuzz and invariant tests pass. CI runs them on every push.
+- Fork tests run the vaults against the real tokens, pools and price feeds on a local copy of Robinhood Chain.
+- We ran Slither, a static analyser, and read every high and medium finding. The [result](contracts/README.md#static-analysis) is public.
+- All contract source is here under the MIT license, so anyone can review it.
+
+An outside audit has not been done yet. Until then the vaults are a beta with a cap of at most $1,000 each. Put in only what you can afford to lose.
 
 Please report a vulnerability privately with **Report a vulnerability** on the [Security tab](https://github.com/veltra-agent/veltra-agent/security). [SECURITY.md](SECURITY.md) says what is in scope.
 
