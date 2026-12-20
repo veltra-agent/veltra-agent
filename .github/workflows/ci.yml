@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+  mcp:
+    name: MCP server, Node ${{ matrix.node }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
@@ -33,3 +33,26 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+
+  contracts:
+    name: Contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
+      - run: forge install foundry-rs/forge-std@v1.17.0 --no-git
+      - run: forge fmt --check
+      - run: forge build
+      - name: The ABIs match the source
+        run: node script/export-abi.mjs --check
+      - name: The tick constants match the generator
+        run: python3 script/gen_tick_constants.py --check
+      - run: forge test

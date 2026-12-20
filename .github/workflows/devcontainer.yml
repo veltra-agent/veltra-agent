@@ -1,0 +1,25 @@
+name: Codespaces
+
+on:
+  push:
+    branches: [main]
+    paths: [".devcontainer/**", ".github/workflows/devcontainer.yml"]
+  pull_request:
+    paths: [".devcontainer/**", ".github/workflows/devcontainer.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: The container builds and the tests run in it
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: npm test && cd contracts && "$HOME/.foundry/bin/forge" test
