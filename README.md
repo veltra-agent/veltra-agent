@@ -1,179 +1,374 @@
+<h1 align="center">Veltra</h1>
+
+<p align="center"><b>Build the trade in paper first.</b></p>
+
 <p align="center">
-  <a href="https://veltrahq.xyz"><img src="assets/banner.jpg" alt="Veltra. Build the trade in paper first." width="100%"></a>
+AI trading agents you can test before you trust them, on Robinhood Chain.<br>
+Write the strategy in one sentence, backtest it on real prices from Lighter,<br>
+then let an agent run it with paper money.
 </p>
 
 <p align="center">
-  <a href="https://github.com/veltrahq/veltra/actions/workflows/ci.yml"><img src="https://github.com/veltrahq/veltra/actions/workflows/ci.yml/badge.svg?branch=main" alt="Tests"></a>
-  <img src="https://img.shields.io/badge/node-%E2%89%A5%2018-16306b" alt="Node 18 or later">
-  <img src="https://img.shields.io/badge/dependencies-0-16306b" alt="No dependencies">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16306b" alt="MIT license"></a>
+<a href="https://veltrahq.xyz">Website</a> ·
+<a href="https://veltrahq.xyz/docs">Docs</a> ·
+<a href="#mcp-server">MCP</a> ·
+<a href="#the-veltra-api">API</a> ·
+<a href="#nine-checks-on-every-swap">The checks</a> ·
+<a href="#verify-it-yourself">Verify it yourself</a>
 </p>
 
 <p align="center">
-  <a href="https://veltrahq.xyz">Website</a> ·
-  <a href="https://veltrahq.xyz/docs">Docs</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#tools">Tools</a> ·
-  <a href="SECURITY.md">Security</a>
+<a href="https://github.com/veltra-agent/veltra-agent/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/veltra-agent/veltra-agent/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+<img alt="MIT license" src="https://img.shields.io/badge/license-MIT-16306b">
+<img alt="Solidity 0.8.24" src="https://img.shields.io/badge/solidity-0.8.24-16306b">
+<img alt="Robinhood Chain 4663" src="https://img.shields.io/badge/Robinhood_Chain-4663-16306b">
+<img alt="Contracts not audited" src="https://img.shields.io/badge/contracts-not_audited-b45309">
 </p>
 
-Describe a trading strategy in plain words, test it on real price history, then let an agent run it with paper money.
+<p align="center">
+<a href="https://codespaces.new/veltra-agent/veltra-agent"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
+</p>
 
-This repository holds Veltra's MCP server. It lets Claude, Cursor and other MCP clients read markets, run backtests and manage paper agents on [Veltra](https://veltrahq.xyz). The website and the server behind it are not in this repository.
+<p align="center"><a href="https://veltrahq.xyz"><img src="assets/banner.jpg" alt="Veltra. Build the trade in paper first." width="100%"></a></p>
 
-![A backtest on Veltra: the strategy's equity against buying and holding BTC](assets/backtest.png)
+<p align="center">
+<b>Where Veltra stands, 20 December 2026</b><br>
+Online: market data, backtests, paper trading, paper agents, MCP.<br>
+Switched off: live trading. No live order has been sent yet, and new accounts are closed for now.<br>
+<sub>The vault contracts below are not deployed and not audited. Veltra has no token.</sub>
+</p>
 
-<p align="center"><sub>A 90 day backtest on Lighter's candles. Every result stands next to buying and holding. This strategy lost 22.73%; holding BTC lost 45.58%.</sub></p>
+<details>
+<summary><b>Contents</b></summary>
+
+- [Why a vault](#why-a-vault)
+- [Who can do what](#who-can-do-what)
+- [The life of one trade](#the-life-of-one-trade)
+- [Nine checks on every swap](#nine-checks-on-every-swap)
+- [Prices from Chainlink](#prices-from-chainlink)
+- [LP vault](#lp-vault)
+- [Memecoin vault](#memecoin-vault)
+- [What the app does](#what-the-app-does)
+- [Screenshots](#screenshots)
+- [Markets](#markets)
+- [Deployments](#deployments)
+- [Verify it yourself](#verify-it-yourself)
+- [Quick start](#quick-start)
+- [The Veltra API](#the-veltra-api)
+- [MCP server](#mcp-server)
+- [Agent skills](#agent-skills)
+- [Repository map](#repository-map)
+- [FAQ](#faq)
+- [Security](#security)
+- [Risk](#risk)
+- [License](#license)
+
+</details>
+
+## Why a vault
+
+An agent that trades for you needs the right to trade. It does not need the right to take your money out. `VeltraVault` separates the two: the agent's key can call one function, `swap`, and the contract decides whether that swap is allowed.
+
+| | Your private key in a bot | Veltra's vault |
+|---|---|---|
+| Who can withdraw | Whoever has the key | Only the owner's wallet |
+| What can be traded | Anything | Two listed tokens, through one pinned pool |
+| Worst price accepted | None | The Chainlink price minus your slippage limit, at most 5% |
+| How much can be bought | Everything | Up to your limit in any 24 hours |
+| How to stop it | Move the money in time | Pause, or remove the agent's key, in one transaction |
+
+The vault limits the damage a bad strategy or a stolen agent key can do. It does not make a strategy profitable.
+
+## Who can do what
+
+Each user creates one `VeltraVault` through the `VeltraVaultFactory`. The **owner** is the user's wallet. The **operator** is the key of that user's agent. The **admin** deployed the factory.
+
+| Action | Owner | Operator | Factory admin | Anyone else |
+|---|:---:|:---:|:---:|:---:|
+| Withdraw any token, also while paused | ✅ | ❌ | ❌ | ❌ |
+| Pause or resume the operator | ✅ | ❌ | ❌ | ❌ |
+| Replace or remove the operator | ✅ | ❌ | ❌ | ❌ |
+| Set the slippage limit and the daily limit | ✅ | ❌ | ❌ | ❌ |
+| Stop a token or an adapter for good | ✅ | ❌ | ❌ | ❌ |
+| Swap between USDG and a listed token, within the limits | ❌ | ✅ | ❌ | ❌ |
+| Change the cap above which operators may not buy | ❌ | ❌ | ✅ | ❌ |
+| Choose the default operator of *new* vaults | ❌ | ❌ | ✅ | ❌ |
+| Add a token, a price feed or an adapter | ❌ | ❌ | ❌ | ❌ |
+
+The lists are fixed when the factory is deployed. There is no proxy, no upgrade path and no fee in the contracts.
+
+## The life of one trade
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Strategy
+    participant R as Risk checks (server)
+    participant AI as AI review (optional)
+    participant K as Agent key
+    participant V as VeltraVault
+    participant C as Chainlink
+    participant U as Uniswap V3 pool
+    S->>R: candle closed, buy ETH
+    R->>AI: the order passes the user's limits
+    AI-->>K: go or skip, it cannot change the order
+    K->>V: swap(adapter, USDG, WETH, amount, floor, reasonHash)
+    V->>C: ETH and USDG prices, fresh?
+    C-->>V: prices
+    V->>V: cap, daily limit, lowest output
+    V->>U: swap through the pinned adapter
+    U-->>V: WETH
+    V->>V: compare the balances before and after
+    V-->>K: Swapped event with reasonHash
+```
+
+`reasonHash` is the hash of the agent's log entry for the trade, so each swap on the chain points to the reason behind it. AI review is asked only before a position opens. Exits never wait for it.
+
+## Nine checks on every swap
+
+All of them are in [`VeltraVault.swap`](contracts/src/VeltraVault.sol). When one fails, the transaction reverts and nothing moves.
+
+| # | Check | Reverts with |
+|---|---|---|
+| 1 | The caller is the operator, and the vault is not paused | `NotOperator`, `IsPaused` |
+| 2 | The swap names a reason and an amount | `MissingReason`, `ZeroAmount` |
+| 3 | The adapter is on the list | `AdapterNotAllowed` |
+| 4 | Exactly one side is USDG, and both tokens are listed and enabled | `PairNotAllowed`, `TokenNotAllowed` |
+| 5 | For a buy: the vault is worth no more than the cap | `AboveBetaCap` |
+| 6 | Both Chainlink prices are valid and recent | `BadOraclePrice`, `StaleOraclePrice`, `UntrustedOracleTimestamp` |
+| 7 | For a buy: it fits in what is left of the 24 hour limit | `DailyLimitExceeded` |
+| 8 | The output is at least the Chainlink value minus the slippage limit | `InsufficientOutput` |
+| 9 | The vault's own balances moved by the right amounts | `BadBalanceChange` |
+
+The operator can raise the floor in check 8, never lower it. Checks 5 and 7 apply to buys only, because neither limit should block a sale back into USDG.
+
+## Prices from Chainlink
+
+The vault reads the ETH/USD and USDG/USD feeds on Robinhood Chain. It refuses a price older than 25 hours, and it refuses a feed that stamps every answer with the current second, because such a feed can never look old. If it cannot price a token it holds, buying stops. Withdrawing needs no price.
+
+25 hours is long. A feed may go a day without an update while the price barely moves, so a shorter limit would stop the vault for no reason. It also means that a feed which stops during a fast market is trusted for up to 25 hours.
+
+## LP vault
+
+[`VeltraLPVault`](contracts/src/lp/VeltraLPVault.sol) holds one liquidity position in the main ETH/USDG pool on Uniswap V3. The agent may move the price range. It cannot take anything out.
+
+| | Owner | Operator | Anyone else |
+|---|:---:|:---:|:---:|
+| Deposit | ✅ | ❌ | ❌ |
+| Move the range | ✅ | ✅ at least 15 minutes apart, within the owner's width limits | ❌ |
+| Close the position and withdraw, also while paused | ✅ | ❌ | ❌ |
+| Pause, change limits, replace the operator | ✅ | ❌ | ❌ |
+
+A move is refused when the pool's price is too far from its own time-weighted average, or when the position would lose more than 1% of its value in that move. The operator also has a loss budget for each 24 hour window, 2% by default.
+
+## Memecoin vault
+
+[`VeltraTrenchVault`](contracts/src/trench/VeltraTrenchVault.sol) holds ETH for an agent that trades new tokens in Uniswap V3 and v4 pools. New tokens have no Chainlink price, so its guards are weaker than the trading vault's: a limit per trade and per 24 hours, a sell floor taken from the pool itself, and a pool that is fixed at the first buy of each token.
+
+Before a buy, [`VeltraProbe`](contracts/src/trench/VeltraProbe.sol) simulates buying the token and selling it back. Nothing is sent to the chain. A token that passes can still become impossible to sell later.
+
+## What the app does
+
+The website, the server and the agents' code are not in this repository. This is what they do.
+
+```mermaid
+flowchart LR
+    A["One sentence<br/>Buy ETH on 4h when RSI drops below 35"] --> B["Rules you can read<br/>and edit"]
+    B --> C["Backtest<br/>on Lighter's candles"]
+    C --> D["Paper agent<br/>live prices, virtual money"]
+    D -.->|"switched off for now"| E["Live agent<br/>Lighter or your own vault"]
+```
+
+- **Strategies from a sentence.** A rule parser turns your words into settings you can check and change. It needs no AI model.
+- **Backtests next to buying and holding.** Orders fill at the next candle's open, with slippage. Every result shows the return, the return of just holding, the largest drop and the number of trades.
+- **Compare 15 variants.** Five strategies at three speeds on the same candles, ranked, including the ones that lose.
+- **Paper agents.** An agent decides once for each closed candle. You can pause it, stop it, and read why it did or did not trade.
+- **Limits before every order.** Position size, leverage, stop loss, daily loss and drawdown are checked by the server each time. AI can only approve or skip an order.
+- **Paper trading by hand.** Chart, order book, market, limit and stop orders.
+- **AI chat.** Models from OpenRouter's catalog, with market data tools. A trade that the chat suggests is placed only after you confirm it.
+
+## Screenshots
+
+| Home | New agent |
+|---|---|
+| <img src="assets/home.jpg" alt="The Veltra home page" width="100%"> | <img src="assets/agent.png" alt="A sentence turned into an agent's rules" width="100%"> |
+| **Backtest** | **Trade on paper** |
+| <img src="assets/backtest.png" alt="A backtest: the strategy's equity against buying and holding BTC" width="100%"> | <img src="assets/trade.png" alt="The trade page with chart, order book and order form" width="100%"> |
+
+<p align="center"><img src="assets/showdown.png" alt="Fifteen strategy variants ranked on the same BTC candles" width="85%"></p>
+
+<p align="center"><sub>BTC on 1h candles, 90 days to 20 December 2026. All 15 variants lost money. Holding BTC lost 45.17%.</sub></p>
+
+## Markets
+
+**Paper trading and backtests** use the markets of [Lighter](https://lighter.xyz) on Robinhood Chain. On 20 December 2026 there were 81: 40 stocks, 29 crypto, 6 ETFs, 5 commodities and 1 pre-IPO. Price history begins on 26 June 2026, so no backtest can go back further.
+
+**The trading vault** is built for one pair. The addresses are in [`deployments/robinhood.json`](deployments/robinhood.json).
+
+| Token | Address | Price | Refused when older than |
+|---|---|---|---|
+| **USDG** | [`0x5fc5…d168`](https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168) | Chainlink USDG/USD | 25 h |
+| **WETH** | [`0x0Bd7…AD73`](https://robinhoodchain.blockscout.com/address/0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73) | Chainlink ETH/USD | 25 h |
+
+Swaps go through the [0.01% WETH/USDG pool](https://robinhoodchain.blockscout.com/address/0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca) on Uniswap V3.
+
+## Deployments
+
+| Chain | Contract | Address |
+|---|---|---|
+| Robinhood Chain (4663) | `UniswapV3Adapter`, `VeltraVaultFactory` | Not deployed |
+| Robinhood Chain (4663) | `VeltraLPVaultFactory` | Not deployed |
+| Robinhood Chain (4663) | `VeltraTrenchFactory` | Not deployed |
+
+Anyone who shows you a Veltra contract address or a Veltra token today is not us. Addresses will appear in this table first.
+
+## Verify it yourself
+
+1. **Read the rules.** [`VeltraVault.sol`](contracts/src/VeltraVault.sol) is one file of about 440 lines. Search it for `onlyOperator`: one function has it, `swap`. Search for `safeTransfer(`: one function sends tokens to an address of its caller's choice, `withdraw`, and it is `onlyOwner`. In a swap, the adapter may take exactly the amount of that swap.
+2. **Run the tests.** `forge test` runs unit, fuzz and invariant tests against mock tokens, pools and feeds.
+3. **Try the real pools.** The fork tests run the vaults against a local copy of Robinhood Chain with the real tokens, pools and Chainlink feeds. They send nothing. See [contracts/README.md](contracts/README.md#fork-tests).
+4. **Compare the ABIs.** `node contracts/script/export-abi.mjs --check` fails when `abi/` differs from the source. CI runs it on every push.
+
+What the tests cover:
+
+| Unit, fuzz and invariant tests | Fork tests on Robinhood Chain's state |
+|---|---|
+| Only the owner withdraws, also while paused | Buy and sell in the real WETH/USDG pool, above the Chainlink floor |
+| Only the operator swaps, and only listed pairs | A pool price 2% away from Chainlink is refused |
+| No 24 hour period goes over the buy limit | An old price stops the operator, not the owner |
+| Output never below the floor, for random prices and sizes | The LP vault's whole life, from deposit to withdrawal |
+| Old, broken and fake prices are refused | The memecoin vault's trades in real V3 and v4 pools |
+| Malicious adapters and reentrancy fail | |
 
 ## Quick start
 
-You need Node 18 or later.
+**In the browser:** press **Open in GitHub Codespaces** above. The container installs Node and Foundry and builds the contracts.
 
-**Claude Code**
+**On your computer**, with Node 18 or later and [Foundry](https://getfoundry.sh):
 
 ```bash
-claude mcp add veltra -- npx -y github:veltrahq/veltra
+git clone https://github.com/veltra-agent/veltra-agent.git veltra
+cd veltra
+npm test                # the MCP server; nothing to install
+
+cd contracts
+forge install foundry-rs/forge-std@v1.17.0 --no-git
+forge test              # the contracts
 ```
 
-**Claude Desktop, Cursor and other clients**
+To try a vault with mock tokens on a local chain, see [contracts/README.md](contracts/README.md#a-local-chain).
+
+## The Veltra API
+
+The site's API answers public market data without a key:
+
+```bash
+curl "https://veltrahq.xyz/api/markets?q=BTC"
+curl "https://veltrahq.xyz/api/markets/BTC/analysis?timeframe=4h"
+```
+
+| | |
+|---|---|
+| Base URL | `https://veltrahq.xyz/api` |
+| Auth | `Authorization: Bearer vlt_...`, from [Developers, API keys](https://veltrahq.xyz/developers/api-keys) |
+| Read a strategy from a sentence | `POST /strategies/parse` |
+| Backtest | `POST /backtests`, then `GET /backtests/{id}` |
+| Paper agents | `POST /agents`, `POST /agents/{id}/start` |
+
+An API key trades with paper money only. The [docs](https://veltrahq.xyz/docs) describe the rest.
+
+## MCP server
+
+Use Veltra from Claude, Cursor or another MCP client. This repository is the server: Node 18 or later, no dependencies.
 
 ```json
 {
   "mcpServers": {
     "veltra": {
       "command": "npx",
-      "args": ["-y", "github:veltrahq/veltra"]
+      "args": ["-y", "github:veltra-agent/veltra-agent"]
     }
   }
 }
 ```
 
-That is enough for the six tools that read public data. Ask your client something like:
+Claude Code: `claude mcp add veltra -- npx -y github:veltra-agent/veltra-agent`
 
-> How does BTC look on 4h candles?
+Then ask your client something like "How does BTC look on 4h candles?". Six of the 22 tools work without a key. The server has no tool for a live order. All tools and settings are in [mcp/README.md](mcp/README.md).
 
-It calls `veltra_analyze` and gets figures computed from real candles. This is part of an answer from 20 December 2026:
+## Agent skills
 
-```json
-{
-  "coin": "BTC",
-  "timeframe": "4h",
-  "last_close": 46472,
-  "trend": "mixed",
-  "rsi14": 53.79,
-  "atr_pct": 1.865,
-  "adx14": 16.15,
-  "note": "Computed from Lighter candles; descriptive only, not a forecast."
-}
-```
+Two instruction files teach an AI agent to use Veltra over plain HTTP, including what it must never do or claim:
 
-### Add your API key
+- [`veltra-paper-agent`](skills/veltra-paper-agent/SKILL.md): research a market, backtest a strategy and run it on paper
+- [`veltra-trench-agent`](skills/veltra-trench-agent/SKILL.md): paper agents for memecoins and LP copying (switched off on the site for now)
 
-Strategies, backtests and agents belong to an account, so those tools need a key from [Developers, API keys](https://veltrahq.xyz/developers/api-keys). New accounts are closed for now.
+For Claude Code, copy a folder to `~/.claude/skills/`.
 
-```bash
-claude mcp add veltra -e VELTRA_API_KEY=vlt_... -- npx -y github:veltrahq/veltra
-```
+## Repository map
 
-In a JSON config, add `"env": { "VELTRA_API_KEY": "vlt_..." }` next to `args`. Then try:
-
-- "Backtest: buy ETH when RSI is below 30 on 1h candles, 2% stop loss, over 90 days."
-- "Rank the five core strategies on BTC, 4h candles, 60 days."
-- "Start a paper agent with the best one."
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `VELTRA_API_KEY` | none | Your key. Only the tools marked "no key" work without it |
-| `VELTRA_API_URL` | `https://veltrahq.xyz` | The Veltra address that gets your requests and your key |
-
-## Tools
-
-**Market data, no key**
-
-| Tool | What it does |
+| Path | What it holds |
 |---|---|
-| `veltra_markets` | Search the markets: crypto, stocks, ETFs, commodities and pre-IPO |
-| `veltra_price` | Price, 24h change, volume and funding of one market |
-| `veltra_candles` | Recent candles |
-| `veltra_analyze` | Trend, RSI, MACD, Bollinger, ATR and ADX |
-| `veltra_models` | The AI models and their prices |
-| `veltra_leaderboard` | Paper agents whose owners chose to list them |
+| `contracts/src/` | `VeltraVault`, its factory and the Uniswap V3 adapter |
+| `contracts/src/lp/` | The LP vault and its factory |
+| `contracts/src/trench/` | The memecoin vault, its factory and the sell-back probe |
+| `contracts/script/` | Deploy scripts and the ABI export |
+| `contracts/test/` | Unit, fuzz, invariant and fork tests |
+| `abi/` | The contract ABIs as JSON |
+| `deployments/` | Addresses on Robinhood Chain that the contracts use |
+| `mcp/` | The MCP server (`package.json` at the root runs it) |
+| `skills/` | Instructions for AI agents |
+| `assets/` | Images for this README |
+| `.devcontainer/`, `.github/` | Codespaces setup, tests and releases |
 
-**Strategies and backtests**
-
-| Tool | What it does |
-|---|---|
-| `veltra_create_strategy` | Save a strategy from a sentence |
-| `veltra_list_strategies` | Your strategies |
-| `veltra_backtest` | Test a strategy on real candles |
-| `veltra_showdown` | Rank five strategies at three speeds on the same candles |
-
-**Paper agents**
-
-| Tool | What it does |
-|---|---|
-| `veltra_start_paper_agent` | Create and start a paper agent |
-| `veltra_list_agents`, `veltra_agent_status` | Your agents, and one in detail |
-| `veltra_pause_agent`, `veltra_resume_agent`, `veltra_stop_agent` | Control an agent |
-| `veltra_portfolio`, `veltra_trade_history` | Your paper portfolio and closed trades |
+## FAQ
 
 <details>
-<summary><b>Paper memecoin and LP copy agents</b> (switched off on the site for now)</summary>
+<summary><b>Can Veltra take the money in a vault?</b></summary>
 
-| Tool | What it does |
-|---|---|
-| `veltra_trench_overview` | Settings, presets and your agents |
-| `veltra_trench_create` | Create a paper agent |
-| `veltra_trench_status` | One agent in detail |
-| `veltra_trench_action` | Run, pause, change or stop an agent |
-
+The contract has no function for it. Only the owner can call `withdraw`. The agent's key can only swap between USDG and listed tokens, and the result stays in the vault. A stolen agent key could still lose money through bad trades, inside the limits above. The contracts are not audited, so a bug could break any of this.
 </details>
 
-## Safety
+<details>
+<summary><b>What if Veltra goes offline?</b></summary>
 
-- **No live orders.** There is no tool for one. This server cannot start or resume a live agent either, and Veltra's API refuses that to every API key.
-- **A live agent can only be read, paused or stopped.** The stop goes through only when the agent holds no position. Otherwise stop it on the website, which tries to close the position.
-- **Your key goes to one place:** the address in `VELTRA_API_URL`.
+The agent stops trading. The owner can still withdraw, pause or remove the operator by calling the contract from a block explorer or any wallet tool.
+</details>
 
-Found a way around one of these? Please report it privately, as [SECURITY.md](SECURITY.md) explains.
+<details>
+<summary><b>Can I trade real money with Veltra today?</b></summary>
 
-## The app
+No. Live trading is built and switched off, and the contracts are not deployed.
+</details>
 
-| Trade on paper | Markets |
-|---|---|
-| ![The trade page with chart, order book and order form](assets/trade.png) | ![The list of markets](assets/markets.png) |
+<details>
+<summary><b>Why is there a cap on a vault?</b></summary>
 
-Prices and candles come from [Lighter](https://lighter.xyz)'s exchange on Robinhood Chain. Its history begins on 26 June 2026, so no backtest can go back further.
+The contracts are not audited. On Robinhood Chain the factories refuse a cap above $1,000, to keep the vaults small. The trading vault does not stop you from depositing more. It stops the agent from buying while the vault is above the cap.
+</details>
 
-## Project status
+<details>
+<summary><b>Does the vault charge a fee?</b></summary>
 
-As of 20 December 2026:
+No. The contracts have no fee logic. Uniswap's pool fee and network gas still apply.
+</details>
 
-| Part | State |
-|---|---|
-| Market data, backtests, paper trading, paper agents | Online |
-| MCP server | Online |
-| New accounts | Closed for now |
-| Live trading on Lighter | Built, switched off. No live order has been sent yet |
-| Memecoin and LP copy agents | Built, switched off |
-| Vault contracts on Robinhood Chain | Not deployed, not audited |
+<details>
+<summary><b>Does Veltra have a token?</b></summary>
 
-## Development
+No.
+</details>
 
-```bash
-git clone https://github.com/veltrahq/veltra.git
-cd veltra
-npm test
-```
+## Security
 
-There is nothing to install. The tests run against a small stand-in for the API on your computer, so they need no key and no network. [CONTRIBUTING.md](CONTRIBUTING.md) says what fits in this repository, and [CHANGELOG.md](CHANGELOG.md) lists the changes.
+Please report a vulnerability privately with **Report a vulnerability** on the [Security tab](https://github.com/veltra-agent/veltra-agent/security). [SECURITY.md](SECURITY.md) says what is in scope.
 
 ## Risk
 
 Backtests and paper trades are simulations. Real fills, funding and liquidity differ, and past results do not predict future ones. Nothing here is financial advice.
 
-Veltra is not affiliated with, endorsed by, or connected to Robinhood Markets, Inc. or Lighter.
+Veltra is not affiliated with, endorsed by, or connected to Robinhood Markets, Inc., Lighter, Uniswap or Chainlink.
 
 ## License
 
-[MIT](LICENSE). The design of the MCP server follows Norce's, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Veltra rebuilds the design of [Norce Agent](https://github.com/norceagent/norceagent) (MIT). Most of the code is Veltra's own, and two Solidity files adapt Norce's. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [contracts/NOTICE.md](contracts/NOTICE.md) list what was adapted.

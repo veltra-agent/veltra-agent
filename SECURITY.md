@@ -9,6 +9,7 @@ Tell us what you found, where, and the steps that show it. Never send a private 
 ## In scope
 
 - The MCP server in `mcp/`
+- The contracts in `contracts/src/`
 - The website and its API at https://veltrahq.xyz
 
 Test only with your own account. Please do not run load tests or try to reach another person's data.
@@ -17,10 +18,11 @@ Test only with your own account. Please do not run load tests or try to reach an
 
 - An API key cannot place a live order, and cannot start or resume a live agent.
 - The MCP server sends your key only to the address in `VELTRA_API_URL`.
+- Only a vault's owner can take money out of it, at any time, also while it is paused.
 - One account cannot see or change what belongs to another.
 
 A way to break one of these is a vulnerability.
 
 ## Not audited
 
-Nobody outside the project has audited Veltra. There is no bug bounty.
+Nobody outside the project has audited Veltra, and that includes the contracts. They are not deployed. There is no bug bounty.

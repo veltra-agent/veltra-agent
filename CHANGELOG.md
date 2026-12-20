@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- The repository moved to `veltra-agent/veltra-agent`. The old address still works.
+- The vault contracts with their tests, their ABIs and the addresses they use. They are not deployed and not audited.
+- Two skills for AI agents: `veltra-paper-agent` and `veltra-trench-agent`.
+- A setup for GitHub Codespaces.
+
 ## 0.1.0 (2026-12-20)
 
 First public version.

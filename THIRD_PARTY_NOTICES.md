@@ -4,6 +4,8 @@
 
 Source: https://github.com/norceagent/norceagent
 
+Contracts: [contracts/NOTICE.md](contracts/NOTICE.md) lists, file by file, which designs and which code were adapted.
+
 The design of this MCP server follows Norce's `mcp/norce-mcp.mjs`, and the four memecoin presets (`sniper`, `dip_buy`,
 `smart_money`, `degen`) follow Norce's agent skill. Veltra is not affiliated with Norce.
 
