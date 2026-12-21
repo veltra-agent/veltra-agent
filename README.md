@@ -35,7 +35,7 @@ then let an agent run it with paper money.
 <b>Where Veltra stands, 20 December 2026</b><br>
 Online: market data, backtests, paper trading, paper agents, MCP.<br>
 Switched off: live trading. No live order has been sent yet, and new accounts are closed for now.<br>
-Next: the vault contracts below, which are not deployed yet.
+On Robinhood Chain since 21 December 2026: the trading vault and LP vault contracts below. Creating a vault on the site stays switched off for now.
 </p>
 
 <p align="center">
@@ -220,13 +220,18 @@ Swaps go through the [0.01% WETH/USDG pool](https://robinhoodchain.blockscout.co
 
 ## Deployments
 
-| Chain | Contract | Address |
-|---|---|---|
-| Robinhood Chain (4663) | `UniswapV3Adapter`, `VeltraVaultFactory` | Not deployed |
-| Robinhood Chain (4663) | `VeltraLPVaultFactory` | Not deployed |
-| Robinhood Chain (4663) | `VeltraTrenchFactory` | Not deployed |
+Robinhood Chain (4663), deployed on 21 December 2026:
 
-Anyone who shows you a Veltra contract address or a Veltra token today is not us. Addresses will appear in this table first.
+| Contract | Address | Source |
+|---|---|---|
+| `VeltraVaultFactory` | [`0x0ef9fa99Ad86C13Be0346fa704D84925879D8806`](https://robinhoodchain.blockscout.com/address/0x0ef9fa99Ad86C13Be0346fa704D84925879D8806) | [verified](https://repo.sourcify.dev/4663/0x0ef9fa99Ad86C13Be0346fa704D84925879D8806) |
+| `UniswapV3Adapter` | [`0xFCaaf33cbae54fb230E3E171B1e0232438B0d6E9`](https://robinhoodchain.blockscout.com/address/0xFCaaf33cbae54fb230E3E171B1e0232438B0d6E9) | [verified](https://repo.sourcify.dev/4663/0xFCaaf33cbae54fb230E3E171B1e0232438B0d6E9) |
+| `VeltraLPVaultFactory` | [`0x914686Cb40931300d2D5C747292dd462C1c697fB`](https://robinhoodchain.blockscout.com/address/0x914686Cb40931300d2D5C747292dd462C1c697fB) | [verified](https://repo.sourcify.dev/4663/0x914686Cb40931300d2D5C747292dd462C1c697fB) |
+| `VeltraTrenchFactory` | Not deployed | |
+
+Sourcify compiled the source in this repository and got the same bytecode as on the chain. Both factories have a cap of $1,000 and no default operator. Each vault is created by its owner and names its own operator.
+
+Any other address that claims to be Veltra's is not ours, and Veltra has no token. New addresses appear in this table first, and in [`deployments/robinhood.json`](deployments/robinhood.json).
 
 ## Verify it yourself
 
@@ -344,7 +349,7 @@ The agent stops trading. The owner can still withdraw, pause or remove the opera
 <details>
 <summary><b>Can I trade real money with Veltra today?</b></summary>
 
-No. Live trading is built and switched off, and the contracts are not deployed.
+Not yet. Live trading is built and switched off. The vault factories are on Robinhood Chain, and creating a vault on the site stays off until the first small trades have been checked.
 </details>
 
 <details>

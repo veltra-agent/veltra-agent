@@ -1,8 +1,27 @@
 {
   "_about": "The addresses Veltra's contracts use on Robinhood Chain. They belong to Uniswap, Chainlink, Relay and the token issuers, not to Veltra. contracts/test/ChainFacts.t.sol compares this file with contracts/src/RobinhoodChain.sol.",
   "veltra": {
-    "status": "not deployed",
-    "contracts": {}
+    "status": "deployed on 2026-12-21: trading vault and LP vault. The memecoin factory is not deployed.",
+    "contracts": {
+      "UniswapV3Adapter": {
+        "address": "0xFCaaf33cbae54fb230E3E171B1e0232438B0d6E9",
+        "block": 142985271,
+        "deploy_tx": "0x3bf9239949b39f02d4d94716a274ddacf0627b3adf3cfc305fd1a07f5eb0cbee",
+        "source": "https://repo.sourcify.dev/4663/0xFCaaf33cbae54fb230E3E171B1e0232438B0d6E9"
+      },
+      "VeltraVaultFactory": {
+        "address": "0x0ef9fa99Ad86C13Be0346fa704D84925879D8806",
+        "block": 142985321,
+        "deploy_tx": "0xbf1c9620502f5648716bdec7fcc374c99a42d851b2d6e4479b3974f4176db508",
+        "source": "https://repo.sourcify.dev/4663/0x0ef9fa99Ad86C13Be0346fa704D84925879D8806"
+      },
+      "VeltraLPVaultFactory": {
+        "address": "0x914686Cb40931300d2D5C747292dd462C1c697fB",
+        "block": 142987208,
+        "deploy_tx": "0xa0427ef4266c15286decc39528005a9a921bef561347fadaa17ad6db1295d960",
+        "source": "https://repo.sourcify.dev/4663/0x914686Cb40931300d2D5C747292dd462C1c697fB"
+      }
+    }
   },
   "id": 4663,
   "name": "Robinhood Chain",

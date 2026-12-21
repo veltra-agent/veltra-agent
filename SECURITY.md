@@ -25,4 +25,4 @@ A way to break one of these is a vulnerability.
 
 ## What has been checked
 
-The contracts have 454 automated tests, fork tests against Robinhood Chain's real pools and price feeds, and a [Slither review](contracts/README.md#static-analysis) by us. An outside audit of Veltra has not been done yet. The contracts are not deployed yet. There is no bug bounty.
+The contracts have 454 automated tests, fork tests against Robinhood Chain's real pools and price feeds, and a [Slither review](contracts/README.md#static-analysis) by us. An outside audit of Veltra has not been done yet. The trading vault and LP vault contracts are deployed on Robinhood Chain (addresses in the README), with a cap of $1,000 per vault. The memecoin factory is not deployed. There is no bug bounty.

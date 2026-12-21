@@ -5,7 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 ## Unreleased
 
 - The repository moved to `veltra-agent/veltra-agent`.
-- The vault contracts with their tests, their ABIs and the addresses they use. They are not deployed yet. The README says what has been checked so far.
+- The vault contracts with their tests, their ABIs and the addresses they use. The README says what has been checked so far.
+- Deployed on Robinhood Chain on 21 December 2026: `VeltraVaultFactory`, `UniswapV3Adapter` and `VeltraLPVaultFactory`, with their source verified on Sourcify.
 - Two skills for AI agents: `veltra-paper-agent` and `veltra-trench-agent`.
 - A setup for GitHub Codespaces.
 
