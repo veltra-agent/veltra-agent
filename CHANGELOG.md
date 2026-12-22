@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.2.0 (2026-12-22)
 
 - The repository moved to `veltra-agent/veltra-agent`.
 - The vault contracts with their tests, their ABIs and the addresses they use. The README says what has been checked so far.

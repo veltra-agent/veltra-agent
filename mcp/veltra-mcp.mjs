@@ -246,7 +246,7 @@ export async function handle(msg) {
   const { id, method, params } = msg;
   if (method === "initialize") {
     return reply(id, { protocolVersion: params?.protocolVersion || PROTOCOL, capabilities: { tools: {} },
-      serverInfo: { name: "veltra", version: "0.1.0" },
+      serverInfo: { name: "veltra", version: "0.2.0" },
       instructions: "Veltra trading tools. Trading is paper-only through MCP; live agents can be read, paused, and stopped only when they hold nothing. Trench and LP tools are paper-only and their token holder figures are heuristic estimates. A null number is unknown, never zero. Backtest before launching an agent and show the result against buy-and-hold. Past results do not predict future results." });
   }
   if (method === "notifications/initialized" || method?.startsWith("notifications/")) return;
