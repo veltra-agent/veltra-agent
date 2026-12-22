@@ -211,7 +211,7 @@ flowchart LR
 
 ## Markets
 
-**Paper trading and backtests** use the markets of [Lighter](https://lighter.xyz) on Robinhood Chain. On 20 December 2026 there were 81: 40 stocks, 29 crypto, 6 ETFs, 5 commodities and 1 pre-IPO. Price history begins on 26 June 2026, so no backtest can go back further.
+**Paper trading and backtests** use the markets of [Lighter](https://lighter.xyz) on Robinhood Chain. On 20 December 2026 there were 81: 40 stocks, 29 crypto, 6 ETFs, 5 commodities and 1 pre-IPO. Price history on Robinhood Chain begins on 26 June 2026. A backtest can start earlier: it then uses the prices and funding of Lighter's main exchange (BTC: from January 2025), and the result says so.
 
 **The trading vault** is built for one pair. The addresses are in [`deployments/robinhood.json`](deployments/robinhood.json).
 

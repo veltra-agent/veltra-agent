@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Backtests at veltrahq.xyz count hourly funding, and can start before 26 June 2026 with the prices and funding of Lighter's main exchange (BTC: from January 2025). The MCP tool, the paper agent skill and the README say so.
+
 ## 0.2.0 (2026-12-22)
 
 - The repository moved to `veltra-agent/veltra-agent`.
