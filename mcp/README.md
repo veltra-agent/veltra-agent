@@ -40,7 +40,7 @@ That is enough for the six tools that read public data. Ask your client "How doe
 
 ## Add your API key
 
-Strategies, backtests and agents belong to an account, so those tools need a key from [Developers, API keys](https://veltrahq.xyz/developers/api-keys). New accounts are closed for now.
+Strategies, backtests and agents belong to an account, so those tools need a key from [Developers, API keys](https://veltrahq.xyz/developers/api-keys). You make an account by signing in on the site with your wallet.
 
 ```bash
 claude mcp add veltra -e VELTRA_API_KEY=vlt_... -- npx -y github:veltra-agent/veltra-agent

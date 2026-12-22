@@ -32,9 +32,10 @@ then let an agent run it with paper money.
 <p align="center"><a href="https://veltrahq.xyz"><img src="assets/banner.jpg" alt="Veltra. Build the trade in paper first." width="100%"></a></p>
 
 <p align="center">
-<b>Where Veltra stands, 20 December 2026</b><br>
-Online: market data, backtests, paper trading, paper agents, MCP.<br>
-Switched off: live trading. No live order has been sent yet, and new accounts are closed for now.<br>
+<b>Where Veltra stands, 22 December 2026</b><br>
+Online: market data, backtests, paper trading, paper agents, MCP, and live trading on Lighter's exchange on Robinhood Chain.<br>
+The first live orders went through on 21 December 2026. New accounts are open.<br>
+Live orders and live agents start only in the web app, with your wallet's signature. API keys and MCP stay on paper.<br>
 On Robinhood Chain since 21 December 2026: the trading vault and LP vault contracts below. Creating a vault on the site stays switched off for now.
 </p>
 
@@ -182,7 +183,8 @@ flowchart LR
     A["One sentence<br/>Buy ETH on 4h when RSI drops below 35"] --> B["Rules you can read<br/>and edit"]
     B --> C["Backtest<br/>on Lighter's candles"]
     C --> D["Paper agent<br/>live prices, virtual money"]
-    D -.->|"switched off for now"| E["Live agent<br/>Lighter or your own vault"]
+    D -->|"you sign in your wallet"| E["Live agent<br/>on Lighter"]
+    D -.->|"switched off for now"| F["Live agent<br/>in your own vault"]
 ```
 
 - **Strategies from a sentence.** A rule parser turns your words into settings you can check and change. It needs no AI model.
@@ -191,7 +193,8 @@ flowchart LR
 - **Paper agents.** An agent decides once for each closed candle. You can pause it, stop it, and read why it did or did not trade.
 - **Limits before every order.** Position size, leverage, stop loss, daily loss and drawdown are checked by the server each time. AI can only approve or skip an order.
 - **Paper trading by hand.** Chart, order book, market, limit and stop orders.
-- **AI chat.** Models from OpenRouter's catalog, with market data tools. A trade that the chat suggests is placed only after you confirm it.
+- **Live trading on Lighter.** Your own account on Lighter's exchange, through a key you approve in your wallet and that Lighter limits to the markets you choose. The server checks every live order against your limits before it goes out.
+- **AI chat.** Free models through OpenRouter, and paid models through your own Orbio account, which you top up yourself. The chat has market data tools. A trade that the chat suggests is placed only after you confirm it.
 
 ## Screenshots
 
@@ -349,7 +352,9 @@ The agent stops trading. The owner can still withdraw, pause or remove the opera
 <details>
 <summary><b>Can I trade real money with Veltra today?</b></summary>
 
-Not yet. Live trading is built and switched off. The vault factories are on Robinhood Chain, and creating a vault on the site stays off until the first small trades have been checked.
+Yes, on Lighter's exchange on Robinhood Chain, since 21 December 2026. You link your Lighter account with a key that you approve in your wallet, and Lighter limits that key to the markets you choose. Live orders and live agents start only in the web app. Use a separate wallet with little money in it. Lighter's terms exclude some countries.
+
+The vault factories are on Robinhood Chain too. Creating a vault on the site stays off until the first small trades have been checked.
 </details>
 
 <details>
@@ -386,6 +391,8 @@ Please report a vulnerability privately with **Report a vulnerability** on the [
 ## Risk
 
 Backtests and paper trades are simulations. Real fills, funding and liquidity differ, and past results do not predict future ones. Nothing here is financial advice.
+
+Live trading on Lighter uses real money, and you can lose it. If somebody stole your Lighter key, they could lose the money in that account through bad trades in the markets you chose. Lighter can replace its contracts without notice.
 
 Veltra is not affiliated with, endorsed by, or connected to Robinhood Markets, Inc., Lighter, Uniswap or Chainlink.
 
