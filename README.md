@@ -11,6 +11,7 @@ then let an agent run it with paper money.
 <p align="center">
 <a href="https://veltrahq.xyz">Website</a> ·
 <a href="https://veltrahq.xyz/docs">Docs</a> ·
+<a href="https://x.com/veltra_agent">X</a> ·
 <a href="#mcp-server">MCP</a> ·
 <a href="#the-veltra-api">API</a> ·
 <a href="#nine-checks-on-every-swap">The checks</a> ·
@@ -240,7 +241,7 @@ Any other address that claims to be Veltra's is not ours, and Veltra has no toke
 
 1. **Read the rules.** [`VeltraVault.sol`](contracts/src/VeltraVault.sol) is one file of about 440 lines. Search it for `onlyOperator`: one function has it, `swap`. Search for `safeTransfer(`: one function sends tokens to an address of its caller's choice, `withdraw`, and it is `onlyOwner`. In a swap, the adapter may take exactly the amount of that swap.
 2. **Run the tests.** `forge test` runs unit, fuzz and invariant tests against mock tokens, pools and feeds.
-3. **Try the real pools.** The fork tests run the vaults against a local copy of Robinhood Chain with the real tokens, pools and Chainlink feeds. They send nothing. See [contracts/README.md](contracts/README.md#fork-tests).
+3. **Try the real pools.** The fork tests run the vaults against a local copy of Robinhood Chain with the real tokens, pools and Chainlink feeds. They send nothing. CI does not run them, because they need a Robinhood Chain RPC address of your own. See [contracts/README.md](contracts/README.md#fork-tests).
 4. **Compare the ABIs.** `node contracts/script/export-abi.mjs --check` fails when `abi/` differs from the source. CI runs it on every push.
 
 What the tests cover:
@@ -380,7 +381,7 @@ No.
 What has been checked so far:
 
 - 454 unit, fuzz and invariant tests pass. CI runs them on every push.
-- Fork tests run the vaults against the real tokens, pools and price feeds on a local copy of Robinhood Chain.
+- Fork tests run the vaults against the real tokens, pools and price feeds on a local copy of Robinhood Chain. They need an RPC address, so CI skips them. You can [run them yourself](contracts/README.md#fork-tests).
 - We ran Slither, a static analyser, and read every high and medium finding. The [result](contracts/README.md#static-analysis) is public.
 - All contract source is here under the MIT license, so anyone can review it.
 
